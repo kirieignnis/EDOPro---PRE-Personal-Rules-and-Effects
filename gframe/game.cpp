@@ -8,6 +8,7 @@
 #include "config.h"
 #include "game.h"
 #include "effect_hint.h"
+#include "client_card.h"
 #include "server_lobby.h"
 #include "sound_manager.h"
 #include "image_manager.h"

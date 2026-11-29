@@ -138,6 +138,7 @@ struct info_panel_elements {
 	irr::gui::IGUIStaticText* stDataInfo;
 	irr::gui::IGUIStaticText* stSetName;
 	irr::gui::IGUIStaticText* stPasscodeScope;
+	irr::gui::IGUIStaticText* stEffectHint{}; // PRE: activatable effect text (blue)
 	irr::gui::IGUIStaticText* stText;
 
 	irr::gui::IGUITab* tabLog;
@@ -558,6 +559,15 @@ public:
 	void LoadServers();
 	void ShowCardInfo(uint32_t code, bool resize = false, imgType type = imgType::ART);
 	void RefreshCardInfoTextPositions();
+	// PRE: effect text hint shown in the Card Info panel while choosing to activate an effect
+	std::wstring GetActivationHint(uint32_t code);
+	void SetEffectYNHint(uint32_t code, uint64_t desc, uint32_t location, const std::wstring& event);
+	void ClearEffectHint();
+	uint32_t hint_yn_code{};
+	uint64_t hint_yn_desc{};
+	uint32_t hint_yn_loc{};
+	std::wstring hint_yn_event;
+	bool hint_show_pending{};
 	void ClearCardInfo(int player = 0);
 	void AddChatMsg(epro::wstringview msg, int player, int type);
 	void AddChatMsg(epro::wstringview name, epro::wstringview msg, int type);

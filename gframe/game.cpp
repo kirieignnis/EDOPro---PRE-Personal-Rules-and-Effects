@@ -7,6 +7,7 @@
 #include "image_downloader.h"
 #include "config.h"
 #include "game.h"
+#include "effect_hint.h"
 #include "server_lobby.h"
 #include "sound_manager.h"
 #include "image_manager.h"
@@ -1474,6 +1475,9 @@ void Game::PopulateTabSettingsWindow() {
 		stPasscodeScope->setWordWrap(true);
 		stPasscodeScope->setOverrideColor(skin::CARDINFO_PASSCODE_SCOPE_TEXT_COLOR_VAL);
 		stPasscodeScope->setVisible(!gGameConfig->hidePasscodeScope);
+		stEffectHint = irr::gui::CGUICustomText::addCustomText(L"", false, env, tabInfo, -1, Scale(15, 129, 287, 152));
+		stEffectHint->setWordWrap(true);
+		stEffectHint->setOverrideColor(irr::video::SColor(255, 70, 160, 255));
 		{
 			auto text = irr::gui::CGUICustomText::addCustomText(L"", false, env, tabInfo, -1, Scale(15, 129, 287, 324));
 			text->enableScrollBar();
@@ -2090,6 +2094,14 @@ bool Game::MainLoop() {
 		atkdy = (float)sin(atkframe);
 		driver->beginScene(true, true, irr::video::SColor(0, 0, 0, 0));
 		gMutex.lock();
+		if(hint_show_pending) { // PRE: show the card being asked about, from the GUI thread
+			hint_show_pending = false;
+			const uint32_t hint_code = hint_yn_code != 0 ? hint_yn_code : showingcard;
+			if(hint_code != 0) {
+				showingcard = 0;
+				ShowCardInfo(hint_code);
+			}
+		}
 		if(dInfo.isInDuel) {
 			if(dInfo.isReplay)
 				discord.UpdatePresence(DiscordWrapper::REPLAY);
@@ -2834,6 +2846,7 @@ void Game::ShowCardInfo(uint32_t code, bool resize, imgType type) {
 		stDataInfo->setRelativePosition(widthRect);
 		stSetName->setRelativePosition(widthRect);
 		stPasscodeScope->setRelativePosition(widthRect);
+		stEffectHint->setRelativePosition(widthRect);
 		stText->setRelativePosition(widthRect);
 	}
 	if(code == 0) {
@@ -2909,8 +2922,52 @@ void Game::ShowCardInfo(uint32_t code, bool resize, imgType type) {
 		} else
 			stDataInfo->setText(L"");
 	}
+	stEffectHint->setText(GetActivationHint(code).data());
 	RefreshCardInfoTextPositions();
 	stText->setText(gDataManager->GetText(code).data());
+}
+std::wstring Game::GetActivationHint(uint32_t code) {
+	std::wstring res;
+	auto add = [&](const std::wstring& s) {
+		if(s.empty() || res.find(s) != std::wstring::npos)
+			return;
+		if(!res.empty())
+			res.append(L"\n");
+		res.append(L"\u00BB ").append(s);
+	};
+	if(!dInfo.isInDuel)
+		return res;
+	if(hint_yn_code != 0 && hint_yn_code == code)
+		add(EffectHint::Pick(code, hint_yn_desc, hint_yn_loc, hint_yn_event, dInfo.compat_mode));
+	const auto msg = dInfo.curMsg;
+	if(msg != MSG_SELECT_CHAIN && msg != MSG_SELECT_IDLECMD && msg != MSG_SELECT_BATTLECMD)
+		return res;
+	const auto& cards = dField.activatable_cards;
+	const auto& descs = dField.activatable_descs;
+	for(size_t i = 0; i < cards.size() && i < descs.size(); ++i) {
+		const auto* pcard = cards[i];
+		if(!pcard || pcard->code != code || !(pcard->cmdFlag & COMMAND_ACTIVATE))
+			continue;
+		add(EffectHint::Pick(code, descs[i].first, pcard->location, std::wstring{}, dInfo.compat_mode));
+	}
+	return res;
+}
+void Game::SetEffectYNHint(uint32_t code, uint64_t desc, uint32_t location, const std::wstring& event) {
+	hint_yn_code = code;
+	hint_yn_desc = desc;
+	hint_yn_loc = location;
+	hint_yn_event = event;
+	hint_show_pending = true;
+}
+void Game::ClearEffectHint() {
+	hint_yn_code = 0;
+	hint_yn_desc = 0;
+	hint_yn_loc = 0;
+	hint_yn_event.clear();
+	if(stEffectHint && wcscmp(stEffectHint->getText(), L"")) {
+		stEffectHint->setText(L"");
+		RefreshCardInfoTextPositions();
+	}
 }
 void Game::RefreshCardInfoTextPositions() {
 	const int xLeft = Scale(15);
@@ -2926,6 +2983,7 @@ void Game::RefreshCardInfoTextPositions() {
 	offsetIfVisibleWithContent(stDataInfo);
 	offsetIfVisibleWithContent(stSetName);
 	offsetIfVisibleWithContent(stPasscodeScope);
+	offsetIfVisibleWithContent(stEffectHint);
 	stText->setRelativePosition(irr::core::recti(xLeft, offset, xRight, stText->getParent()->getAbsolutePosition().getHeight() - Scale(1)));
 }
 void Game::ClearCardInfo(int player) {
@@ -2935,6 +2993,7 @@ void Game::ClearCardInfo(int player) {
 	stDataInfo->setText(L"");
 	stSetName->setText(L"");
 	stPasscodeScope->setText(L"");
+	stEffectHint->setText(L"");
 	stText->setText(L"");
 	cardimagetextureloading = false;
 	showingcard = 0;

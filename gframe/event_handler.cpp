@@ -219,6 +219,7 @@ bool ClientField::OnEvent(const irr::SEvent& event) {
 					highlighting_card = 0;
 					DuelClient::SetResponseI(1);
 					mainGame->HideElement(mainGame->wQuery, true);
+					mainGame->ClearEffectHint();
 					break;
 				}
 				case MSG_SELECT_CARD:
@@ -257,6 +258,7 @@ bool ClientField::OnEvent(const irr::SEvent& event) {
 					highlighting_card = 0;
 					DuelClient::SetResponseI(0);
 					mainGame->HideElement(mainGame->wQuery, true);
+					mainGame->ClearEffectHint();
 					break;
 				}
 				case MSG_SELECT_CHAIN: {

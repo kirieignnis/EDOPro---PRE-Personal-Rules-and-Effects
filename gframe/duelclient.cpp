@@ -1760,6 +1760,7 @@ int DuelClient::ClientAnalyze(const uint8_t* msg, uint32_t len) {
 			pcard->cmdFlag |= COMMAND_ATTACK;
 		}
 		std::lock_guard<epro::mutex> lock(mainGame->gMutex);
+		mainGame->hint_show_pending = true; // PRE: refresh activatable effect hint
 		if(BufferIO::Read<uint8_t>(pbuf)) {
 			mainGame->btnM2->setVisible(true);
 			mainGame->btnM2->setSubElement(true);
@@ -1904,6 +1905,7 @@ int DuelClient::ClientAnalyze(const uint8_t* msg, uint32_t len) {
 			}
 		}
 		std::lock_guard<epro::mutex> lock(mainGame->gMutex);
+		mainGame->hint_show_pending = true; // PRE: refresh activatable effect hint
 		if(BufferIO::Read<uint8_t>(pbuf)) {
 			mainGame->btnBP->setVisible(true);
 			mainGame->btnBP->setSubElement(true);
@@ -1949,6 +1951,7 @@ int DuelClient::ClientAnalyze(const uint8_t* msg, uint32_t len) {
 			mainGame->dField.highlighting_card = pcard;
 		}
 		mainGame->stQMessage->setText(text.data());
+		mainGame->SetEffectYNHint(code, desc, info.location, event_string);
 		mainGame->PopupElement(mainGame->wQuery);
 		return false;
 	}
@@ -2197,6 +2200,7 @@ int DuelClient::ClientAnalyze(const uint8_t* msg, uint32_t len) {
 			return true;
 		}
 		std::lock_guard<epro::mutex> lock(mainGame->gMutex);
+		mainGame->hint_show_pending = true; // PRE: refresh activatable effect hint
 		if(!conti_exist)
 			mainGame->stHintMsg->setText(gDataManager->GetSysString(550).data());
 		else

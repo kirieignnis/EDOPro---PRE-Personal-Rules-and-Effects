@@ -61,6 +61,9 @@ public:
 	static void RefreshDeck(Deck& deck);
 	static DeckError CheckDeckContent(const Deck& deck, LFList const* lflist, DuelAllowedCards allowedCards, uint32_t forbiddentypes, bool rituals_in_extra);
 	static DeckError CheckDeckSize(const Deck& deck, const DeckSizes& sizes);
+	// PRE: code used for the 3-copies limit. Alternate artworks share the base card,
+	// but cards that only have their name "treated as" another card count separately.
+	static uint32_t CopyLimitCode(const CardDataC* card);
 	static int TypeCount(const Deck::Vector& cards, uint32_t type);
 	static int CountLegends(const Deck::Vector& cards, uint32_t type);
 	static uint32_t LoadDeckFromBuffer(Deck& deck, uint32_t* dbuf, uint32_t mainc, uint32_t sidec, RITUAL_LOCATION rituals_in_extra = RITUAL_LOCATION::DEFAULT);

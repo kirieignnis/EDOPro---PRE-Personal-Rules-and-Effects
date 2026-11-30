@@ -189,7 +189,7 @@ static DeckError CheckCards(const Deck::Vector& cards, LFList const* curlist,
 		if (additional.type) {
 			return additional;
 		}
-		uint32_t code = cit->alias ? cit->alias : cit->code;
+		uint32_t code = CopyLimitCode(cit);
 		ccount[code]++;
 		int dc = ccount[code];
 		if (dc > 3)
@@ -200,6 +200,15 @@ static DeckError CheckCards(const Deck::Vector& cards, LFList const* curlist,
 			return ret.type = DeckError::LFLIST, ret;
 	}
 	return { DeckError::NONE };
+}
+uint32_t DeckManager::CopyLimitCode(const CardDataC* card) {
+	if(!card->alias)
+		return card->code;
+	// Same printed name as the aliased card: alternate artwork, shares the limit.
+	if(gDataManager->GetName(card->code) == gDataManager->GetName(card->alias))
+		return card->alias;
+	// Different printed name (e.g. "Cyber Harpie Lady", "A Legendary Ocean"): own limit.
+	return card->code;
 }
 DeckError DeckManager::CheckDeckContent(const Deck& deck, LFList const* lflist, DuelAllowedCards allowedCards, uint32_t forbiddentypes, bool rituals_in_extra) {
 	DeckError ret{ DeckError::NONE };

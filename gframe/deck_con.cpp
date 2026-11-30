@@ -1624,7 +1624,7 @@ void DeckBuilder::pop_side(int seq) {
 	RefreshLimitationStatusOnRemoved(pcard, DeckType::SIDE);
 }
 bool DeckBuilder::check_limit(const CardDataC* pointer) {
-	uint32_t limitcode = pointer->alias ? pointer->alias : pointer->code;
+	uint32_t limitcode = DeckManager::CopyLimitCode(pointer);
 	int found = 0;
 	int limit = filterList->whitelist ? 0 : 3;
 	auto endit = filterList->content.end();
@@ -1636,7 +1636,7 @@ bool DeckBuilder::check_limit(const CardDataC* pointer) {
 	const auto& deck = current_deck;
 	for(auto* plist : { &deck.main, &deck.extra, &deck.side }) {
 		for(auto& pcard : *plist) {
-			if(pcard->code == limitcode || pcard->alias == limitcode) {
+			if(DeckManager::CopyLimitCode(pcard) == limitcode) {
 				if((it = filterList->content.find(pcard->code)) != endit)
 					limit = std::min(limit, it->second);
 				else if((it = filterList->content.find(pcard->alias)) != endit)

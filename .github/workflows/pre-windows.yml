@@ -9,6 +9,10 @@ env:
   # Dependency cache published just before EDOPro 41.0.2 (April 2025)
   DEPENDENCIES_BASE_URL: https://github.com/edo9300/edopro-vcpkg-cache/releases/download/20250329
   DEPLOY_DIR: deploy
+  # Same image servers as the official EDOPro build (used when configs.json says "default")
+  PICS_URL: https://pics.projectignis.org:2096/pics/{}.jpg
+  FIELDS_URL: https://pics.projectignis.org:2096/field/{}.png
+  COVERS_URL: https://pics.projectignis.org:2096/pics/cover/{}.jpg
 jobs:
   Windows:
     runs-on: windows-2022

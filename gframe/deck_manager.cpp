@@ -189,7 +189,7 @@ static DeckError CheckCards(const Deck::Vector& cards, LFList const* curlist,
 		if (additional.type) {
 			return additional;
 		}
-		uint32_t code = CopyLimitCode(cit);
+		uint32_t code = DeckManager::CopyLimitCode(cit);
 		ccount[code]++;
 		int dc = ccount[code];
 		if (dc > 3)
